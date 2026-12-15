@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-gazo
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gazodiffusionartifact.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-gazo")
+  (:iri-base "https://itonami.cloud/ns/gazo-diffusion-artifact#")
+
+  (class :gazo-diffusion-artifact/GazoArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gazo-diffusion-artifact/DomainGovernedArtifact])
+    (:primary-key :gazo-diffusion-artifact/entityId)
+    (:required [:gazo-diffusion-artifact/entityId :gazo-diffusion-artifact/title :gazo-diffusion-artifact/promptText :gazo-diffusion-artifact/seedValue :gazo-diffusion-artifact/outputWidth :gazo-diffusion-artifact/outputHeight])
+    (:invariant "Every GazoArtifact must be linked to exactly one DiffusionModel and one GenerationSession.")
+    (:meaning "Tracks the full lineage of a generated artifact back to its model, session, and pipeline."))
+
+  (class :gazo-diffusion-artifact/DiffusionModel
+    (:extends [:kotoba/Resource])
+    (:implements [:gazo-diffusion-artifact/DomainGovernedArtifact])
+    (:primary-key :gazo-diffusion-artifact/entityId)
+    (:required [:gazo-diffusion-artifact/entityId :gazo-diffusion-artifact/modelIdentifier :gazo-diffusion-artifact/displayName :gazo-diffusion-artifact/isOnnxRuntime :gazo-diffusion-artifact/parameterCount :gazo-diffusion-artifact/registeredAt])
+    (:invariant "An AppViewRelease must not reference a DiffusionModel whose isOnnxRuntime flag conflicts with the pipeline's isOrtSimd setting.")
+    (:meaning "Ensures that worker pipelines bundled in a release are compatible with the models referenced by that release."))
+
+  (class :gazo-diffusion-artifact/GenerationSession
+    (:extends [:kotoba/Resource])
+    (:implements [:gazo-diffusion-artifact/DomainGovernedArtifact])
+    (:primary-key :gazo-diffusion-artifact/entityId)
+    (:required [:gazo-diffusion-artifact/entityId :gazo-diffusion-artifact/sessionLabel :gazo-diffusion-artifact/totalSteps :gazo-diffusion-artifact/guidanceScale :gazo-diffusion-artifact/isActive :gazo-diffusion-artifact/startedAt])
+    (:invariant "A GenerationSession with isActive=false must have at least one associated GazoArtifact or must be archived within 24 hours.")
+    (:meaning "Manages the lifecycle state of generation sessions to prevent orphaned or stale sessions."))
+
+  (class :gazo-diffusion-artifact/WorkerPipeline
+    (:extends [:kotoba/Resource])
+    (:implements [:gazo-diffusion-artifact/DomainGovernedArtifact])
+    (:primary-key :gazo-diffusion-artifact/entityId)
+    (:required [:gazo-diffusion-artifact/entityId :gazo-diffusion-artifact/workerScript :gazo-diffusion-artifact/concurrencyLevel :gazo-diffusion-artifact/memoryLimitMb :gazo-diffusion-artifact/isOrtSimd :gazo-diffusion-artifact/lastDeployedAt])
+    (:invariant "No two DiffusionModel records may share the same modelIdentifier value.")
+    (:meaning "Guarantees that registered diffusion models are uniquely identified and properly versioned."))
+
+  (class :gazo-diffusion-artifact/AppViewRelease
+    (:extends [:kotoba/Resource])
+    (:implements [:gazo-diffusion-artifact/DomainGovernedArtifact])
+    (:primary-key :gazo-diffusion-artifact/entityId)
+    (:required [:gazo-diffusion-artifact/entityId :gazo-diffusion-artifact/releaseTag :gazo-diffusion-artifact/bundleHash :gazo-diffusion-artifact/cssHash :gazo-diffusion-artifact/isPublished :gazo-diffusion-artifact/publishedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A deployed release of the Svelte-based app view containing bundled assets and model artifacts."))
+
+  (relation :gazo-diffusion-artifact/producedByModel
+    (:from :gazo-diffusion-artifact/GazoArtifact)
+    (:to :gazo-diffusion-artifact/DiffusionModel)
+    (:foreign-key :gazo-diffusion-artifact/entityId))
+
+  (relation :gazo-diffusion-artifact/generatedInSession
+    (:from :gazo-diffusion-artifact/GazoArtifact)
+    (:to :gazo-diffusion-artifact/GenerationSession)
+    (:foreign-key :gazo-diffusion-artifact/entityId))
+
+  (relation :gazo-diffusion-artifact/executedByPipeline
+    (:from :gazo-diffusion-artifact/GenerationSession)
+    (:to :gazo-diffusion-artifact/WorkerPipeline)
+    (:foreign-key :gazo-diffusion-artifact/entityId))
+
+  (relation :gazo-diffusion-artifact/shippedInRelease
+    (:from :gazo-diffusion-artifact/WorkerPipeline)
+    (:to :gazo-diffusion-artifact/AppViewRelease)
+    (:foreign-key :gazo-diffusion-artifact/entityId))
+
+  (relation :gazo-diffusion-artifact/referencedByModel
+    (:from :gazo-diffusion-artifact/AppViewRelease)
+    (:to :gazo-diffusion-artifact/DiffusionModel)
+    (:foreign-key :gazo-diffusion-artifact/entityId))
+
+  (action :gazo-diffusion-artifact/create-gazo-artifact
+    (:target :gazo-diffusion-artifact/GazoArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new diffusion artifact record from a completed generation run."))
+
+  (action :gazo-diffusion-artifact/register-diffusion-model
+    (:target :gazo-diffusion-artifact/DiffusionModel)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new diffusion model into the ontology for use in generation sessions."))
+
+  (action :gazo-diffusion-artifact/start-generation-session
+    (:target :gazo-diffusion-artifact/GenerationSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new diffusion generation session with specified parameters."))
+
+  (action :gazo-diffusion-artifact/deploy-worker-pipeline
+    (:target :gazo-diffusion-artifact/WorkerPipeline)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys or updates a Web Worker pipeline configuration for inference."))
+
+  (action :gazo-diffusion-artifact/publish-app-view-release
+    (:target :gazo-diffusion-artifact/AppViewRelease)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an app view release as published and available to users."))
+
+)
