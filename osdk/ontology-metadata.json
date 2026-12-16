@@ -2,7 +2,7 @@
   "actionTypes": {
     "create-gazo-artifact": {
       "apiName": "create-gazo-artifact",
-      "description": "Creates a new diffusion artifact record from a completed generation run.",
+      "description": "Creates a new versioned artifact in the Gazo registry with validation digest and execution mode.",
       "displayName": "Create Gazo Artifact",
       "operations": [
         {
@@ -11,6 +11,33 @@
         }
       ],
       "parameters": {
+        "artifactName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArtifactName",
+          "required": true,
+          "typeClasses": []
+        },
+        "artifactVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArtifactVersion",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -100,48 +127,30 @@
             }
           }
         },
-        "outputHeight": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "OutputHeight",
-          "required": false,
-          "typeClasses": []
-        },
-        "outputWidth": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "OutputWidth",
-          "required": false,
-          "typeClasses": []
-        },
-        "promptText": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PromptText",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "seedValue": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "SeedValue",
-          "required": true,
-          "typeClasses": []
-        },
-        "title": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Title",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -169,7 +178,7 @@
     },
     "deploy-worker-pipeline": {
       "apiName": "deploy-worker-pipeline",
-      "description": "Deploys or updates a Web Worker pipeline configuration for inference.",
+      "description": "Deploys the worker pipeline to compute nodes and provisions GPU resources.",
       "displayName": "Deploy Worker Pipeline",
       "operations": [
         {
@@ -178,13 +187,13 @@
         }
       ],
       "parameters": {
-        "concurrencyLevel": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ConcurrencyLevel",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -194,6 +203,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deployedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeployedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -276,31 +294,58 @@
             }
           }
         },
-        "isOrtSimd": {
+        "gpuType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GpuType",
+          "required": true,
+          "typeClasses": []
+        },
+        "isDeployed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsOrtSimd",
+          "displayName": "IsDeployed",
           "required": false,
           "typeClasses": []
         },
-        "lastDeployedAt": {
+        "lastHealthCheck": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastDeployedAt",
+          "displayName": "LastHealthCheck",
           "required": false,
           "typeClasses": []
         },
-        "memoryLimitMb": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "MemoryLimitMb",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pipelineName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PipelineName",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -321,12 +366,12 @@
           "required": true,
           "typeClasses": []
         },
-        "workerScript": {
+        "workerCount": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "WorkerScript",
+          "displayName": "WorkerCount",
           "required": true,
           "typeClasses": []
         }
@@ -336,7 +381,7 @@
     },
     "publish-app-view-release": {
       "apiName": "publish-app-view-release",
-      "description": "Marks an app view release as published and available to users.",
+      "description": "Publishes a new release of the app view containing compiled Svelte assets and WASM modules.",
       "displayName": "Publish App View Release",
       "operations": [
         {
@@ -345,13 +390,22 @@
         }
       ],
       "parameters": {
-        "bundleHash": {
+        "assetBundleSize": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "AssetBundleSize",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BundleHash",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -360,15 +414,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "cssHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CssHash",
           "required": true,
           "typeClasses": []
         },
@@ -452,12 +497,21 @@
             }
           }
         },
-        "isPublished": {
+        "isRollbackEligible": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "IsRollbackEligible",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -470,6 +524,15 @@
           "required": false,
           "typeClasses": []
         },
+        "releaseStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReleaseStatus",
+          "required": true,
+          "typeClasses": []
+        },
         "releaseTag": {
           "dataType": {
             "type": "string"
@@ -479,6 +542,15 @@
           "required": true,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -495,6 +567,15 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
+          "typeClasses": []
+        },
+        "wasmModules": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "WasmModules",
+          "required": false,
           "typeClasses": []
         }
       },
@@ -503,7 +584,7 @@
     },
     "register-diffusion-model": {
       "apiName": "register-diffusion-model",
-      "description": "Registers a new diffusion model into the ontology for use in generation sessions.",
+      "description": "Registers a new diffusion model in the Gazo registry with architecture and inference metadata.",
       "displayName": "Register Diffusion Model",
       "operations": [
         {
@@ -512,173 +593,15 @@
         }
       ],
       "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "displayName": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DisplayName",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isOnnxRuntime": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsOnnxRuntime",
-          "required": true,
-          "typeClasses": []
-        },
-        "modelIdentifier": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ModelIdentifier",
-          "required": true,
-          "typeClasses": []
-        },
-        "parameterCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ParameterCount",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
-        "registeredAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "RegisteredAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.register-diffusion-model",
-      "status": "ACTIVE"
-    },
-    "start-generation-session": {
-      "apiName": "start-generation-session",
-      "description": "Initiates a new diffusion generation session with specified parameters.",
-      "displayName": "Start Generation Session",
-      "operations": [
-        {
-          "objectTypeApiName": "GenerationSession",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -774,42 +697,272 @@
           },
           "description": "",
           "displayName": "GuidanceScale",
-          "required": true,
-          "typeClasses": []
-        },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "sessionLabel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SessionLabel",
-          "required": true,
-          "typeClasses": []
-        },
-        "startedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "StartedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "totalSteps": {
+        "inferenceSteps": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "TotalSteps",
+          "displayName": "InferenceSteps",
+          "required": false,
+          "typeClasses": []
+        },
+        "modelArchitecture": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ModelArchitecture",
+          "required": true,
+          "typeClasses": []
+        },
+        "modelName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ModelName",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "parameterCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ParameterCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "quantizationLevel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "QuantizationLevel",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-diffusion-model",
+      "status": "ACTIVE"
+    },
+    "start-generation-session": {
+      "apiName": "start-generation-session",
+      "description": "Initiates a new image generation session using the specified diffusion model and parameters.",
+      "displayName": "Start Generation Session",
+      "operations": [
+        {
+          "objectTypeApiName": "GenerationSession",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "negativePrompt": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "NegativePrompt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "outputHeight": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "OutputHeight",
+          "required": false,
+          "typeClasses": []
+        },
+        "outputWidth": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "OutputWidth",
+          "required": false,
+          "typeClasses": []
+        },
+        "promptText": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PromptText",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "seedValue": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SeedValue",
+          "required": false,
+          "typeClasses": []
+        },
+        "sessionStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SessionStatus",
           "required": true,
           "typeClasses": []
         },
@@ -838,117 +991,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-gazo under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AppViewRelease": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,19 +1102,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "containingRelease",
+          "apiName": "artifact",
           "cardinality": "ONE",
-          "displayName": "containingRelease",
+          "displayName": "artifact",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkerPipeline.shipped-in-release.AppViewRelease",
-          "objectTypeApiName": "WorkerPipeline",
+          "linkTypeRid": "ri.GazoArtifact.artifact-included-in-release.AppViewRelease",
+          "objectTypeApiName": "GazoArtifact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "releaseModels",
+          "apiName": "diffusionModels",
           "cardinality": "MANY",
-          "displayName": "releaseModels",
-          "linkTypeRid": "ri.AppViewRelease.referenced-by-model.DiffusionModel",
+          "displayName": "diffusionModels",
+          "linkTypeRid": "ri.AppViewRelease.release-contains-model.DiffusionModel",
           "objectTypeApiName": "DiffusionModel",
           "status": "ACTIVE"
         }
@@ -978,7 +1123,7 @@
         "aliases": [],
         "apiName": "AppViewRelease",
         "datasources": [],
-        "description": "A deployed release of the Svelte-based app view containing bundled assets and model artifacts.",
+        "description": "A published release of the Svelte-based app view containing compiled assets and model bundles.",
         "displayName": "App View Release",
         "icon": {
           "color": "#2D72D2",
@@ -988,12 +1133,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bundleHash": {
+          "assetBundleSize": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AssetBundleSize",
+            "rid": "ri.AppViewRelease.assetBundleSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BundleHash",
-            "rid": "ri.AppViewRelease.bundleHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AppViewRelease.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1006,18 +1163,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.AppViewRelease.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "cssHash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CssHash",
-            "rid": "ri.AppViewRelease.cssHash",
             "status": {
               "type": "active"
             },
@@ -1072,12 +1217,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "isRollbackEligible": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.AppViewRelease.isPublished",
+            "displayName": "IsRollbackEligible",
+            "rid": "ri.AppViewRelease.isRollbackEligible",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AppViewRelease.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1096,12 +1253,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "releaseStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReleaseStatus",
+            "rid": "ri.AppViewRelease.releaseStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "releaseTag": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ReleaseTag",
             "rid": "ri.AppViewRelease.releaseTag",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AppViewRelease.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1131,6 +1312,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "wasmModules": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "WasmModules",
+            "rid": "ri.AppViewRelease.wasmModules",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.AppViewRelease",
@@ -1142,7 +1335,7 @@
     "DiffusionModel": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,20 +1344,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceModel",
-          "cardinality": "ONE",
-          "displayName": "sourceModel",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GazoArtifact.produced-by-model.DiffusionModel",
-          "objectTypeApiName": "GazoArtifact",
+          "apiName": "generationSessions",
+          "cardinality": "MANY",
+          "displayName": "generationSessions",
+          "linkTypeRid": "ri.DiffusionModel.model-used-in-session.GenerationSession",
+          "objectTypeApiName": "GenerationSession",
           "status": "ACTIVE"
         },
         {
-          "apiName": "referencingRelease",
+          "apiName": "release",
           "cardinality": "ONE",
-          "displayName": "referencingRelease",
+          "displayName": "release",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AppViewRelease.referenced-by-model.DiffusionModel",
+          "linkTypeRid": "ri.AppViewRelease.release-contains-model.DiffusionModel",
           "objectTypeApiName": "AppViewRelease",
           "status": "ACTIVE"
         }
@@ -1173,7 +1365,7 @@
         "aliases": [],
         "apiName": "DiffusionModel",
         "datasources": [],
-        "description": "A registered diffusion model available for artifact generation.",
+        "description": "A registered diffusion model with associated weights, architecture metadata, and inference configuration.",
         "displayName": "Diffusion Model",
         "icon": {
           "color": "#2D72D2",
@@ -1183,24 +1375,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DiffusionModel.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DiffusionModel.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "displayName": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DisplayName",
-            "rid": "ri.DiffusionModel.displayName",
+            "displayName": "CreatedAt",
+            "rid": "ri.DiffusionModel.createdAt",
             "status": {
               "type": "active"
             },
@@ -1255,24 +1447,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOnnxRuntime": {
+          "guidanceScale": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "IsOnnxRuntime",
-            "rid": "ri.DiffusionModel.isOnnxRuntime",
+            "displayName": "GuidanceScale",
+            "rid": "ri.DiffusionModel.guidanceScale",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "modelIdentifier": {
+          "inferenceSteps": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "InferenceSteps",
+            "rid": "ri.DiffusionModel.inferenceSteps",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "modelArchitecture": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ModelIdentifier",
-            "rid": "ri.DiffusionModel.modelIdentifier",
+            "displayName": "ModelArchitecture",
+            "rid": "ri.DiffusionModel.modelArchitecture",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "modelName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ModelName",
+            "rid": "ri.DiffusionModel.modelName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DiffusionModel.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1291,12 +1519,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "quantizationLevel": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.DiffusionModel.registeredAt",
+            "displayName": "QuantizationLevel",
+            "rid": "ri.DiffusionModel.quantizationLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DiffusionModel.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1337,7 +1577,7 @@
     "GazoArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1346,19 +1586,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedArtifacts",
-          "cardinality": "MANY",
-          "displayName": "producedArtifacts",
-          "linkTypeRid": "ri.GazoArtifact.produced-by-model.DiffusionModel",
-          "objectTypeApiName": "DiffusionModel",
+          "apiName": "pipeline",
+          "cardinality": "ONE",
+          "displayName": "pipeline",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WorkerPipeline.pipeline-deploys-artifact.GazoArtifact",
+          "objectTypeApiName": "WorkerPipeline",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sessionArtifacts",
+          "apiName": "appViewReleases",
           "cardinality": "MANY",
-          "displayName": "sessionArtifacts",
-          "linkTypeRid": "ri.GazoArtifact.generated-in-session.GenerationSession",
-          "objectTypeApiName": "GenerationSession",
+          "displayName": "appViewReleases",
+          "linkTypeRid": "ri.GazoArtifact.artifact-included-in-release.AppViewRelease",
+          "objectTypeApiName": "AppViewRelease",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.gazo-diffusion-pipeline-to-repository-anchor.GazoArtifact",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.gazo-diffusion-pipeline-to-canonical-parent.GazoArtifact",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1366,7 +1625,7 @@
         "aliases": [],
         "apiName": "GazoArtifact",
         "datasources": [],
-        "description": "A generated diffusion art artifact produced by the Itonami Gazo pipeline.",
+        "description": "A versioned artifact representing a diffusion model or application bundle managed in the Gazo registry.",
         "displayName": "Gazo Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1376,6 +1635,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "artifactName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArtifactName",
+            "rid": "ri.GazoArtifact.artifactName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "artifactVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArtifactVersion",
+            "rid": "ri.GazoArtifact.artifactVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GazoArtifact.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1436,60 +1731,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outputHeight": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "OutputHeight",
-            "rid": "ri.GazoArtifact.outputHeight",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "outputWidth": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "OutputWidth",
-            "rid": "ri.GazoArtifact.outputWidth",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "promptText": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PromptText",
-            "rid": "ri.GazoArtifact.promptText",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GazoArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "seedValue": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "SeedValue",
-            "rid": "ri.GazoArtifact.seedValue",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "title": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Title",
-            "rid": "ri.GazoArtifact.title",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GazoArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.GazoArtifact.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1530,7 +1801,7 @@
     "GenerationSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1539,19 +1810,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "originSession",
+          "apiName": "model",
           "cardinality": "ONE",
-          "displayName": "originSession",
+          "displayName": "model",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GazoArtifact.generated-in-session.GenerationSession",
-          "objectTypeApiName": "GazoArtifact",
+          "linkTypeRid": "ri.DiffusionModel.model-used-in-session.GenerationSession",
+          "objectTypeApiName": "DiffusionModel",
           "status": "ACTIVE"
         },
         {
-          "apiName": "pipelineSessions",
+          "apiName": "workerPipelines",
           "cardinality": "MANY",
-          "displayName": "pipelineSessions",
-          "linkTypeRid": "ri.GenerationSession.executed-by-pipeline.WorkerPipeline",
+          "displayName": "workerPipelines",
+          "linkTypeRid": "ri.GenerationSession.session-runs-on-pipeline.WorkerPipeline",
           "objectTypeApiName": "WorkerPipeline",
           "status": "ACTIVE"
         }
@@ -1560,7 +1831,7 @@
         "aliases": [],
         "apiName": "GenerationSession",
         "datasources": [],
-        "description": "A user-initiated session that orchestrates one or more diffusion generation runs.",
+        "description": "An active or completed image generation session using a diffusion model.",
         "displayName": "Generation Session",
         "icon": {
           "color": "#2D72D2",
@@ -1570,6 +1841,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GenerationSession.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1630,60 +1913,96 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "guidanceScale": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "GuidanceScale",
-            "rid": "ri.GenerationSession.guidanceScale",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.GenerationSession.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sessionLabel": {
+          "negativePrompt": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionLabel",
-            "rid": "ri.GenerationSession.sessionLabel",
+            "displayName": "NegativePrompt",
+            "rid": "ri.GenerationSession.negativePrompt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.GenerationSession.startedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GenerationSession.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalSteps": {
+          "outputHeight": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "TotalSteps",
-            "rid": "ri.GenerationSession.totalSteps",
+            "displayName": "OutputHeight",
+            "rid": "ri.GenerationSession.outputHeight",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "outputWidth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "OutputWidth",
+            "rid": "ri.GenerationSession.outputWidth",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "promptText": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PromptText",
+            "rid": "ri.GenerationSession.promptText",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GenerationSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "seedValue": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SeedValue",
+            "rid": "ri.GenerationSession.seedValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SessionStatus",
+            "rid": "ri.GenerationSession.sessionStatus",
             "status": {
               "type": "active"
             },
@@ -1724,7 +2043,7 @@
     "WorkerPipeline": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1733,20 +2052,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "executionPipeline",
+          "apiName": "session",
           "cardinality": "ONE",
-          "displayName": "executionPipeline",
+          "displayName": "session",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GenerationSession.executed-by-pipeline.WorkerPipeline",
+          "linkTypeRid": "ri.GenerationSession.session-runs-on-pipeline.WorkerPipeline",
           "objectTypeApiName": "GenerationSession",
           "status": "ACTIVE"
         },
         {
-          "apiName": "releasePipelines",
+          "apiName": "gazoArtifacts",
           "cardinality": "MANY",
-          "displayName": "releasePipelines",
-          "linkTypeRid": "ri.WorkerPipeline.shipped-in-release.AppViewRelease",
-          "objectTypeApiName": "AppViewRelease",
+          "displayName": "gazoArtifacts",
+          "linkTypeRid": "ri.WorkerPipeline.pipeline-deploys-artifact.GazoArtifact",
+          "objectTypeApiName": "GazoArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1754,7 +2073,7 @@
         "aliases": [],
         "apiName": "WorkerPipeline",
         "datasources": [],
-        "description": "A Web Worker pipeline configuration that executes diffusion inference off the main thread.",
+        "description": "A deployment pipeline for distributing diffusion workers across compute nodes.",
         "displayName": "Worker Pipeline",
         "icon": {
           "color": "#2D72D2",
@@ -1764,12 +2083,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "concurrencyLevel": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ConcurrencyLevel",
-            "rid": "ri.WorkerPipeline.concurrencyLevel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkerPipeline.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1782,6 +2101,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.WorkerPipeline.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeployedAt",
+            "rid": "ri.WorkerPipeline.deployedAt",
             "status": {
               "type": "active"
             },
@@ -1836,36 +2167,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOrtSimd": {
+          "gpuType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GpuType",
+            "rid": "ri.WorkerPipeline.gpuType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isDeployed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOrtSimd",
-            "rid": "ri.WorkerPipeline.isOrtSimd",
+            "displayName": "IsDeployed",
+            "rid": "ri.WorkerPipeline.isDeployed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastDeployedAt": {
+          "lastHealthCheck": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastDeployedAt",
-            "rid": "ri.WorkerPipeline.lastDeployedAt",
+            "displayName": "LastHealthCheck",
+            "rid": "ri.WorkerPipeline.lastHealthCheck",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "memoryLimitMb": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "MemoryLimitMb",
-            "rid": "ri.WorkerPipeline.memoryLimitMb",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkerPipeline.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pipelineName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PipelineName",
+            "rid": "ri.WorkerPipeline.pipelineName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkerPipeline.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1896,12 +2263,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "workerScript": {
+          "workerCount": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "WorkerScript",
-            "rid": "ri.WorkerPipeline.workerScript",
+            "displayName": "WorkerCount",
+            "rid": "ri.WorkerPipeline.workerCount",
             "status": {
               "type": "active"
             },
@@ -1914,54 +2281,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "gazoDiffusionPipelineGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "gazoDiffusionPipelineGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.gazo-diffusion-pipeline-to-repository-anchor.GazoArtifact",
+          "objectTypeApiName": "GazoArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "gazoDiffusionPipelineDomainItems",
+          "cardinality": "MANY",
+          "displayName": "gazoDiffusionPipelineDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.gazo-diffusion-pipeline-to-canonical-parent.GazoArtifact",
+          "objectTypeApiName": "GazoArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiGazo",
-    "description": "Ontology for managing AI-generated diffusion art artifacts, their model provenance, and rendering pipeline within the Itonami Gazo application.",
-    "displayName": "Gazo Diffusion Artifact Ontology",
+    "description": "Ontology for managing AI diffusion model artifacts, generation sessions, and deployment pipelines within the Itonami Gazo application platform.",
+    "displayName": "Gazo Diffusion Pipeline Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-gazo-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

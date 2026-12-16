@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkerPipeline } from './WorkerPipeline.js';
+import type { GazoArtifact } from './GazoArtifact.js';
 import type { DiffusionModel } from './DiffusionModel.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,43 +18,47 @@ import type {
 
 export namespace AppViewRelease {
   export type PropertyKeys =
-    | 'bundleHash'
+    | 'assetBundleSize'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cssHash'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
+    | 'isRollbackEligible'
+    | 'ontologyVerificationState'
     | 'publishedAt'
+    | 'releaseStatus'
     | 'releaseTag'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wasmModules';
 
   export interface Links {
-    readonly containingRelease: $SingleLinkAccessor<WorkerPipeline>;
-    readonly releaseModels: DiffusionModel.ObjectSet;
+    readonly artifact: $SingleLinkAccessor<GazoArtifact>;
+    readonly diffusionModels: DiffusionModel.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BundleHash'
+     *   display name: 'AssetBundleSize'
      */
-    readonly bundleHash: $PropType['string'] | undefined;
+    readonly assetBundleSize: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CssHash'
-     */
-    readonly cssHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +86,15 @@ export namespace AppViewRelease {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'IsRollbackEligible'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly isRollbackEligible: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +104,21 @@ export namespace AppViewRelease {
     /**
      *   property status: active
      *
+     *   display name: 'ReleaseStatus'
+     */
+    readonly releaseStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ReleaseTag'
      */
     readonly releaseTag: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +131,12 @@ export namespace AppViewRelease {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WasmModules'
+     */
+    readonly wasmModules: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +167,7 @@ export interface AppViewRelease extends $ObjectTypeDefinition {
     strictProps: AppViewRelease.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppViewRelease';
-    description: 'A deployed release of the Svelte-based app view containing bundled assets and model artifacts.';
+    description: 'A published release of the Svelte-based app view containing compiled assets and model bundles.';
     displayName: 'App View Release';
     icon: {
       type: 'blueprint';
@@ -148,14 +176,14 @@ export interface AppViewRelease extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingRelease: $ObjectMetadata.Link<WorkerPipeline, false>;
-      releaseModels: $ObjectMetadata.Link<DiffusionModel, true>;
+      artifact: $ObjectMetadata.Link<GazoArtifact, false>;
+      diffusionModels: $ObjectMetadata.Link<DiffusionModel, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +192,21 @@ export interface AppViewRelease extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BundleHash'
+       *   display name: 'AssetBundleSize'
        */
-      bundleHash: $PropertyDef<'string', 'nullable', 'single'>;
+      assetBundleSize: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CssHash'
-       */
-      cssHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +234,15 @@ export interface AppViewRelease extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'IsRollbackEligible'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRollbackEligible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +252,21 @@ export interface AppViewRelease extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ReleaseStatus'
+       */
+      releaseStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ReleaseTag'
        */
       releaseTag: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +279,12 @@ export interface AppViewRelease extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WasmModules'
+       */
+      wasmModules: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.AppViewRelease';
     status: 'ACTIVE';

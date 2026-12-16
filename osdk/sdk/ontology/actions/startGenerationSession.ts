@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace startGenerationSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,35 +47,53 @@ export namespace startGenerationSession {
       nullable: false;
       type: 'string';
     };
-    guidanceScale: {
-      displayName: 'GuidanceScale';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    sessionLabel: {
-      displayName: 'SessionLabel';
+    negativePrompt: {
+      displayName: 'NegativePrompt';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    startedAt: {
-      displayName: 'StartedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    totalSteps: {
-      displayName: 'TotalSteps';
+    outputHeight: {
+      displayName: 'OutputHeight';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    outputWidth: {
+      displayName: 'OutputWidth';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    promptText: {
+      displayName: 'PromptText';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    seedValue: {
+      displayName: 'SeedValue';
+      multiplicity: false;
+      nullable: true;
       type: 'integer';
+    };
+    sessionStatus: {
+      displayName: 'SessionStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +110,11 @@ export namespace startGenerationSession {
   };
 
   /**
-   * Initiates a new diffusion generation session with specified parameters.
+   * Initiates a new image generation session using the specified diffusion model and parameters.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +125,21 @@ export namespace startGenerationSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly guidanceScale: ActionParam.PrimitiveType<'double'>;
+    readonly negativePrompt: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sessionLabel: ActionParam.PrimitiveType<'string'>;
+    readonly outputHeight?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly outputWidth?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly totalSteps: ActionParam.PrimitiveType<'integer'>;
+    readonly promptText: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly seedValue?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly sessionStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace startGenerationSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new diffusion generation session with specified parameters.
+     * Initiates a new image generation session using the specified diffusion model and parameters.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: startGenerationSession.Params,
@@ -132,29 +164,33 @@ export namespace startGenerationSession {
 }
 
 /**
- * Initiates a new diffusion generation session with specified parameters.
+ * Initiates a new image generation session using the specified diffusion model and parameters.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} guidanceScale
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} sessionLabel
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
- * @param {ActionParam.PrimitiveType<"integer">} totalSteps
+ * @param {ActionParam.PrimitiveType<"string">} negativePrompt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [outputHeight]
+ * @param {ActionParam.PrimitiveType<"integer">} [outputWidth]
+ * @param {ActionParam.PrimitiveType<"string">} promptText
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [seedValue]
+ * @param {ActionParam.PrimitiveType<"string">} sessionStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface startGenerationSession extends ActionDefinition<startGenerationSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'startGenerationSession';
-    description: 'Initiates a new diffusion generation session with specified parameters.';
+    description: 'Initiates a new image generation session using the specified diffusion model and parameters.';
     displayName: 'Start Generation Session';
     modifiedEntities: {
       GenerationSession: {

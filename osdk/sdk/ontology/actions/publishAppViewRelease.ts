@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishAppViewRelease {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bundleHash: {
-      displayName: 'BundleHash';
+    assetBundleSize: {
+      displayName: 'AssetBundleSize';
       multiplicity: false;
       nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,12 +28,6 @@ export namespace publishAppViewRelease {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    cssHash: {
-      displayName: 'CssHash';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,11 +53,17 @@ export namespace publishAppViewRelease {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    isRollbackEligible: {
+      displayName: 'IsRollbackEligible';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     publishedAt: {
       displayName: 'PublishedAt';
@@ -65,10 +71,22 @@ export namespace publishAppViewRelease {
       nullable: true;
       type: 'timestamp';
     };
+    releaseStatus: {
+      displayName: 'ReleaseStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     releaseTag: {
       displayName: 'ReleaseTag';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -83,17 +101,23 @@ export namespace publishAppViewRelease {
       nullable: false;
       type: 'string';
     };
+    wasmModules: {
+      displayName: 'WasmModules';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
   };
 
   /**
-   * Marks an app view release as published and available to users.
+   * Publishes a new release of the app view containing compiled Svelte assets and WASM modules.
    */
   export interface Params {
-    readonly bundleHash: ActionParam.PrimitiveType<'string'>;
+    readonly assetBundleSize: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly cssHash: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,21 +127,29 @@ export namespace publishAppViewRelease {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRollbackEligible?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly releaseStatus: ActionParam.PrimitiveType<'string'>;
+
     readonly releaseTag: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wasmModules?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an app view release as published and available to users.
+     * Publishes a new release of the app view containing compiled Svelte assets and WASM modules.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishAppViewRelease.Params,
@@ -132,29 +164,33 @@ export namespace publishAppViewRelease {
 }
 
 /**
- * Marks an app view release as published and available to users.
+ * Publishes a new release of the app view containing compiled Svelte assets and WASM modules.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bundleHash
+ * @param {ActionParam.PrimitiveType<"double">} assetBundleSize
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} cssHash
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRollbackEligible]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} releaseStatus
  * @param {ActionParam.PrimitiveType<"string">} releaseTag
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [wasmModules]
  */
 export interface publishAppViewRelease extends ActionDefinition<publishAppViewRelease.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishAppViewRelease';
-    description: 'Marks an app view release as published and available to users.';
+    description: 'Publishes a new release of the app view containing compiled Svelte assets and WASM modules.';
     displayName: 'Publish App View Release';
     modifiedEntities: {
       AppViewRelease: {

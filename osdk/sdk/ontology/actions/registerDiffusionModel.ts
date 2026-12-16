@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerDiffusionModel {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    displayName: {
-      displayName: 'DisplayName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,29 +47,53 @@ export namespace registerDiffusionModel {
       nullable: false;
       type: 'string';
     };
-    isOnnxRuntime: {
-      displayName: 'IsOnnxRuntime';
+    guidanceScale: {
+      displayName: 'GuidanceScale';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'double';
     };
-    modelIdentifier: {
-      displayName: 'ModelIdentifier';
+    inferenceSteps: {
+      displayName: 'InferenceSteps';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    modelArchitecture: {
+      displayName: 'ModelArchitecture';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    modelName: {
+      displayName: 'ModelName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     parameterCount: {
       displayName: 'ParameterCount';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    quantizationLevel: {
+      displayName: 'QuantizationLevel';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,12 @@ export namespace registerDiffusionModel {
   };
 
   /**
-   * Registers a new diffusion model into the ontology for use in generation sessions.
+   * Registers a new diffusion model in the Gazo registry with architecture and inference metadata.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly displayName: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +125,21 @@ export namespace registerDiffusionModel {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOnnxRuntime: ActionParam.PrimitiveType<'boolean'>;
+    readonly guidanceScale?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly modelIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly inferenceSteps?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly parameterCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly modelArchitecture: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly modelName: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly parameterCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly quantizationLevel?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace registerDiffusionModel {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new diffusion model into the ontology for use in generation sessions.
+     * Registers a new diffusion model in the Gazo registry with architecture and inference metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDiffusionModel.Params,
@@ -132,29 +164,33 @@ export namespace registerDiffusionModel {
 }
 
 /**
- * Registers a new diffusion model into the ontology for use in generation sessions.
+ * Registers a new diffusion model in the Gazo registry with architecture and inference metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isOnnxRuntime
- * @param {ActionParam.PrimitiveType<"string">} modelIdentifier
- * @param {ActionParam.PrimitiveType<"integer">} [parameterCount]
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"double">} [guidanceScale]
+ * @param {ActionParam.PrimitiveType<"integer">} [inferenceSteps]
+ * @param {ActionParam.PrimitiveType<"string">} modelArchitecture
+ * @param {ActionParam.PrimitiveType<"string">} modelName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} parameterCount
+ * @param {ActionParam.PrimitiveType<"string">} [quantizationLevel]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerDiffusionModel extends ActionDefinition<registerDiffusionModel.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDiffusionModel';
-    description: 'Registers a new diffusion model into the ontology for use in generation sessions.';
+    description: 'Registers a new diffusion model in the Gazo registry with architecture and inference metadata.';
     displayName: 'Register Diffusion Model';
     modifiedEntities: {
       DiffusionModel: {

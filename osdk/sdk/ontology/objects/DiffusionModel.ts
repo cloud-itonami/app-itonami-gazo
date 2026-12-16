@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GazoArtifact } from './GazoArtifact.js';
+import type { GenerationSession } from './GenerationSession.js';
 import type { AppViewRelease } from './AppViewRelease.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,37 +18,41 @@ import type {
 
 export namespace DiffusionModel {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOnnxRuntime'
-    | 'modelIdentifier'
+    | 'guidanceScale'
+    | 'inferenceSteps'
+    | 'modelArchitecture'
+    | 'modelName'
+    | 'ontologyVerificationState'
     | 'parameterCount'
-    | 'registeredAt'
+    | 'quantizationLevel'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencingRelease: $SingleLinkAccessor<AppViewRelease>;
-    readonly sourceModel: $SingleLinkAccessor<GazoArtifact>;
+    readonly generationSessions: GenerationSession.ObjectSet;
+    readonly release: $SingleLinkAccessor<AppViewRelease>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DisplayName'
+     *   display name: 'CreatedAt'
      */
-    readonly displayName: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +80,33 @@ export namespace DiffusionModel {
     /**
      *   property status: active
      *
-     *   display name: 'IsOnnxRuntime'
+     *   display name: 'GuidanceScale'
      */
-    readonly isOnnxRuntime: $PropType['boolean'] | undefined;
+    readonly guidanceScale: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModelIdentifier'
+     *   display name: 'InferenceSteps'
      */
-    readonly modelIdentifier: $PropType['string'] | undefined;
+    readonly inferenceSteps: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModelArchitecture'
+     */
+    readonly modelArchitecture: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModelName'
+     */
+    readonly modelName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +116,15 @@ export namespace DiffusionModel {
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'QuantizationLevel'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly quantizationLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +167,7 @@ export interface DiffusionModel extends $ObjectTypeDefinition {
     strictProps: DiffusionModel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DiffusionModel';
-    description: 'A registered diffusion model available for artifact generation.';
+    description: 'A registered diffusion model with associated weights, architecture metadata, and inference configuration.';
     displayName: 'Diffusion Model';
     icon: {
       type: 'blueprint';
@@ -148,14 +176,14 @@ export interface DiffusionModel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencingRelease: $ObjectMetadata.Link<AppViewRelease, false>;
-      sourceModel: $ObjectMetadata.Link<GazoArtifact, false>;
+      generationSessions: $ObjectMetadata.Link<GenerationSession, true>;
+      release: $ObjectMetadata.Link<AppViewRelease, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +192,15 @@ export interface DiffusionModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DisplayName'
+       *   display name: 'CreatedAt'
        */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +228,33 @@ export interface DiffusionModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOnnxRuntime'
+       *   display name: 'GuidanceScale'
        */
-      isOnnxRuntime: $PropertyDef<'boolean', 'nullable', 'single'>;
+      guidanceScale: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModelIdentifier'
+       *   display name: 'InferenceSteps'
        */
-      modelIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      inferenceSteps: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModelArchitecture'
+       */
+      modelArchitecture: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModelName'
+       */
+      modelName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +264,15 @@ export interface DiffusionModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'QuantizationLevel'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      quantizationLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

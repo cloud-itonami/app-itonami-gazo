@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { GenerationSession } from './GenerationSession.js';
-import type { AppViewRelease } from './AppViewRelease.js';
+import type { GazoArtifact } from './GazoArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,47 @@ import type {
 
 export namespace WorkerPipeline {
   export type PropertyKeys =
-    | 'concurrencyLevel'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOrtSimd'
-    | 'lastDeployedAt'
-    | 'memoryLimitMb'
+    | 'gpuType'
+    | 'isDeployed'
+    | 'lastHealthCheck'
+    | 'ontologyVerificationState'
+    | 'pipelineName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workerScript';
+    | 'workerCount';
 
   export interface Links {
-    readonly executionPipeline: $SingleLinkAccessor<GenerationSession>;
-    readonly releasePipelines: AppViewRelease.ObjectSet;
+    readonly gazoArtifacts: GazoArtifact.ObjectSet;
+    readonly session: $SingleLinkAccessor<GenerationSession>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConcurrencyLevel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly concurrencyLevel: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,21 +86,39 @@ export namespace WorkerPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'IsOrtSimd'
+     *   display name: 'GpuType'
      */
-    readonly isOrtSimd: $PropType['boolean'] | undefined;
+    readonly gpuType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastDeployedAt'
+     *   display name: 'IsDeployed'
      */
-    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    readonly isDeployed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MemoryLimitMb'
+     *   display name: 'LastHealthCheck'
      */
-    readonly memoryLimitMb: $PropType['integer'] | undefined;
+    readonly lastHealthCheck: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineName'
+     */
+    readonly pipelineName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -106,9 +134,9 @@ export namespace WorkerPipeline {
     /**
      *   property status: active
      *
-     *   display name: 'WorkerScript'
+     *   display name: 'WorkerCount'
      */
-    readonly workerScript: $PropType['string'] | undefined;
+    readonly workerCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +167,7 @@ export interface WorkerPipeline extends $ObjectTypeDefinition {
     strictProps: WorkerPipeline.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkerPipeline';
-    description: 'A Web Worker pipeline configuration that executes diffusion inference off the main thread.';
+    description: 'A deployment pipeline for distributing diffusion workers across compute nodes.';
     displayName: 'Worker Pipeline';
     icon: {
       type: 'blueprint';
@@ -148,14 +176,14 @@ export interface WorkerPipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executionPipeline: $ObjectMetadata.Link<GenerationSession, false>;
-      releasePipelines: $ObjectMetadata.Link<AppViewRelease, true>;
+      gazoArtifacts: $ObjectMetadata.Link<GazoArtifact, true>;
+      session: $ObjectMetadata.Link<GenerationSession, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +192,21 @@ export interface WorkerPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConcurrencyLevel'
+       *   display name: 'CanonicalTargetId'
        */
-      concurrencyLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +234,39 @@ export interface WorkerPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOrtSimd'
+       *   display name: 'GpuType'
        */
-      isOrtSimd: $PropertyDef<'boolean', 'nullable', 'single'>;
+      gpuType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastDeployedAt'
+       *   display name: 'IsDeployed'
        */
-      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MemoryLimitMb'
+       *   display name: 'LastHealthCheck'
        */
-      memoryLimitMb: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastHealthCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineName'
+       */
+      pipelineName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,9 +282,9 @@ export interface WorkerPipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WorkerScript'
+       *   display name: 'WorkerCount'
        */
-      workerScript: $PropertyDef<'string', 'nullable', 'single'>;
+      workerCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.WorkerPipeline';
     status: 'ACTIVE';
