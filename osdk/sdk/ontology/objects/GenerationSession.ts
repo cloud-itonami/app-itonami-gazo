@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GazoArtifact } from './GazoArtifact.js';
+import type { DiffusionModel } from './DiffusionModel.js';
 import type { WorkerPipeline } from './WorkerPipeline.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,25 +18,35 @@ import type {
 
 export namespace GenerationSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'guidanceScale'
-    | 'isActive'
-    | 'sessionLabel'
-    | 'startedAt'
-    | 'totalSteps'
+    | 'negativePrompt'
+    | 'ontologyVerificationState'
+    | 'outputHeight'
+    | 'outputWidth'
+    | 'promptText'
+    | 'repositoryAnchorId'
+    | 'seedValue'
+    | 'sessionStatus'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly originSession: $SingleLinkAccessor<GazoArtifact>;
-    readonly pipelineSessions: WorkerPipeline.ObjectSet;
+    readonly model: $SingleLinkAccessor<DiffusionModel>;
+    readonly workerPipelines: WorkerPipeline.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +80,51 @@ export namespace GenerationSession {
     /**
      *   property status: active
      *
-     *   display name: 'GuidanceScale'
+     *   display name: 'NegativePrompt'
      */
-    readonly guidanceScale: $PropType['double'] | undefined;
+    readonly negativePrompt: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionLabel'
+     *   display name: 'OutputHeight'
      */
-    readonly sessionLabel: $PropType['string'] | undefined;
+    readonly outputHeight: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'OutputWidth'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly outputWidth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalSteps'
+     *   display name: 'PromptText'
      */
-    readonly totalSteps: $PropType['integer'] | undefined;
+    readonly promptText: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SeedValue'
+     */
+    readonly seedValue: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionStatus'
+     */
+    readonly sessionStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +167,7 @@ export interface GenerationSession extends $ObjectTypeDefinition {
     strictProps: GenerationSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GenerationSession';
-    description: 'A user-initiated session that orchestrates one or more diffusion generation runs.';
+    description: 'An active or completed image generation session using a diffusion model.';
     displayName: 'Generation Session';
     icon: {
       type: 'blueprint';
@@ -148,19 +176,25 @@ export interface GenerationSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      originSession: $ObjectMetadata.Link<GazoArtifact, false>;
-      pipelineSessions: $ObjectMetadata.Link<WorkerPipeline, true>;
+      model: $ObjectMetadata.Link<DiffusionModel, false>;
+      workerPipelines: $ObjectMetadata.Link<WorkerPipeline, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +228,51 @@ export interface GenerationSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GuidanceScale'
+       *   display name: 'NegativePrompt'
        */
-      guidanceScale: $PropertyDef<'double', 'nullable', 'single'>;
+      negativePrompt: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionLabel'
+       *   display name: 'OutputHeight'
        */
-      sessionLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      outputHeight: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'OutputWidth'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      outputWidth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalSteps'
+       *   display name: 'PromptText'
        */
-      totalSteps: $PropertyDef<'integer', 'nullable', 'single'>;
+      promptText: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SeedValue'
+       */
+      seedValue: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionStatus'
+       */
+      sessionStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

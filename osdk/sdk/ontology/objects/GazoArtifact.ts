@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DiffusionModel } from './DiffusionModel.js';
-import type { GenerationSession } from './GenerationSession.js';
+import type { WorkerPipeline } from './WorkerPipeline.js';
+import type { AppViewRelease } from './AppViewRelease.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,46 @@ import type {
 
 export namespace GazoArtifact {
   export type PropertyKeys =
+    | 'artifactName'
+    | 'artifactVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'outputHeight'
-    | 'outputWidth'
-    | 'promptText'
-    | 'seedValue'
-    | 'title'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producedArtifacts: DiffusionModel.ObjectSet;
-    readonly sessionArtifacts: GenerationSession.ObjectSet;
+    readonly appViewReleases: AppViewRelease.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly pipeline: $SingleLinkAccessor<WorkerPipeline>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactName'
+     */
+    readonly artifactName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactVersion'
+     */
+    readonly artifactVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +93,21 @@ export namespace GazoArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'OutputHeight'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly outputHeight: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OutputWidth'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly outputWidth: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PromptText'
+     *   display name: 'StatusLabel'
      */
-    readonly promptText: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SeedValue'
-     */
-    readonly seedValue: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Title'
-     */
-    readonly title: $PropType['string'] | undefined;
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +150,7 @@ export interface GazoArtifact extends $ObjectTypeDefinition {
     strictProps: GazoArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GazoArtifact';
-    description: 'A generated diffusion art artifact produced by the Itonami Gazo pipeline.';
+    description: 'A versioned artifact representing a diffusion model or application bundle managed in the Gazo registry.';
     displayName: 'Gazo Artifact';
     icon: {
       type: 'blueprint';
@@ -148,19 +159,39 @@ export interface GazoArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producedArtifacts: $ObjectMetadata.Link<DiffusionModel, true>;
-      sessionArtifacts: $ObjectMetadata.Link<GenerationSession, true>;
+      appViewReleases: $ObjectMetadata.Link<AppViewRelease, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      pipeline: $ObjectMetadata.Link<WorkerPipeline, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactName'
+       */
+      artifactName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactVersion'
+       */
+      artifactVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +225,21 @@ export interface GazoArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OutputHeight'
+       *   display name: 'OntologyVerificationState'
        */
-      outputHeight: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OutputWidth'
+       *   display name: 'RepositoryAnchorId'
        */
-      outputWidth: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PromptText'
+       *   display name: 'StatusLabel'
        */
-      promptText: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SeedValue'
-       */
-      seedValue: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Title'
-       */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

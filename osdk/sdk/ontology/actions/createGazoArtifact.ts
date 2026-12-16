@@ -11,6 +11,24 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createGazoArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    artifactName: {
+      displayName: 'ArtifactName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    artifactVersion: {
+      displayName: 'ArtifactVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,32 +59,20 @@ export namespace createGazoArtifact {
       nullable: false;
       type: 'string';
     };
-    outputHeight: {
-      displayName: 'OutputHeight';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    outputWidth: {
-      displayName: 'OutputWidth';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    promptText: {
-      displayName: 'PromptText';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    seedValue: {
-      displayName: 'SeedValue';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    title: {
-      displayName: 'Title';
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +92,15 @@ export namespace createGazoArtifact {
   };
 
   /**
-   * Creates a new diffusion artifact record from a completed generation run.
+   * Creates a new versioned artifact in the Gazo registry with validation digest and execution mode.
    */
   export interface Params {
+    readonly artifactName: ActionParam.PrimitiveType<'string'>;
+
+    readonly artifactVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +111,11 @@ export namespace createGazoArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly outputHeight?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly outputWidth?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly promptText: ActionParam.PrimitiveType<'string'>;
-
-    readonly seedValue: ActionParam.PrimitiveType<'integer'>;
-
-    readonly title: ActionParam.PrimitiveType<'string'>;
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace createGazoArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new diffusion artifact record from a completed generation run.
+     * Creates a new versioned artifact in the Gazo registry with validation digest and execution mode.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createGazoArtifact.Params,
@@ -132,29 +140,30 @@ export namespace createGazoArtifact {
 }
 
 /**
- * Creates a new diffusion artifact record from a completed generation run.
+ * Creates a new versioned artifact in the Gazo registry with validation digest and execution mode.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} artifactName
+ * @param {ActionParam.PrimitiveType<"string">} artifactVersion
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [outputHeight]
- * @param {ActionParam.PrimitiveType<"integer">} [outputWidth]
- * @param {ActionParam.PrimitiveType<"string">} promptText
- * @param {ActionParam.PrimitiveType<"integer">} seedValue
- * @param {ActionParam.PrimitiveType<"string">} title
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createGazoArtifact extends ActionDefinition<createGazoArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createGazoArtifact';
-    description: 'Creates a new diffusion artifact record from a completed generation run.';
+    description: 'Creates a new versioned artifact in the Gazo registry with validation digest and execution mode.';
     displayName: 'Create Gazo Artifact';
     modifiedEntities: {
       GazoArtifact: {

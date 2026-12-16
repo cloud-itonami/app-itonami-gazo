@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-gazo under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,22 @@ export const objGazoArtifact = defineObject({
   apiName: "GazoArtifact",
   displayName: "Gazo Artifact",
   pluralDisplayName: "Gazo Artifacts",
-  description: "A generated diffusion art artifact produced by the Itonami Gazo pipeline.",
+  description: "A versioned artifact representing a diffusion model or application bundle managed in the Gazo registry.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    title: str(),
-    promptText: str(),
-    seedValue: int(),
-    outputWidth: int(),
-    outputHeight: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactName: str(),
+    artifactVersion: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +153,25 @@ export const objDiffusionModel = defineObject({
   apiName: "DiffusionModel",
   displayName: "Diffusion Model",
   pluralDisplayName: "Diffusion Models",
-  description: "A registered diffusion model available for artifact generation.",
+  description: "A registered diffusion model with associated weights, architecture metadata, and inference configuration.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    modelIdentifier: str(),
-    displayName: str(),
-    isOnnxRuntime: bool(),
+    modelName: str(),
+    modelArchitecture: str(),
     parameterCount: int(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    quantizationLevel: str(),
+    inferenceSteps: int(),
+    guidanceScale: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +181,25 @@ export const objGenerationSession = defineObject({
   apiName: "GenerationSession",
   displayName: "Generation Session",
   pluralDisplayName: "Generation Sessions",
-  description: "A user-initiated session that orchestrates one or more diffusion generation runs.",
+  description: "An active or completed image generation session using a diffusion model.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sessionLabel: str(),
-    totalSteps: int(),
-    guidanceScale: dbl(),
-    isActive: bool(),
-    startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sessionStatus: str(),
+    promptText: str(),
+    negativePrompt: str(),
+    seedValue: int(),
+    outputWidth: int(),
+    outputHeight: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +209,25 @@ export const objWorkerPipeline = defineObject({
   apiName: "WorkerPipeline",
   displayName: "Worker Pipeline",
   pluralDisplayName: "Worker Pipelines",
-  description: "A Web Worker pipeline configuration that executes diffusion inference off the main thread.",
+  description: "A deployment pipeline for distributing diffusion workers across compute nodes.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    workerScript: str(),
-    concurrencyLevel: int(),
-    memoryLimitMb: int(),
-    isOrtSimd: bool(),
-    lastDeployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    pipelineName: str(),
+    workerCount: int(),
+    gpuType: str(),
+    isDeployed: bool(),
+    deployedAt: ts(),
+    lastHealthCheck: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,171 +237,202 @@ export const objAppViewRelease = defineObject({
   apiName: "AppViewRelease",
   displayName: "App View Release",
   pluralDisplayName: "App View Releases",
-  description: "A deployed release of the Svelte-based app view containing bundled assets and model artifacts.",
+  description: "A published release of the Svelte-based app view containing compiled assets and model bundles.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     releaseTag: str(),
-    bundleHash: str(),
-    cssHash: str(),
-    isPublished: bool(),
+    releaseStatus: str(),
+    assetBundleSize: dbl(),
+    wasmModules: int(),
     publishedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isRollbackEligible: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProducedByModel = defineLink({
-  apiName: "producedByModel",
+export const linkModelUsedInSession = defineLink({
+  apiName: "modelUsedInSession",
   one: {
-    object: objGazoArtifact,
-    metadata: {
-      apiName: "producedArtifacts",
-      displayName: "producedArtifacts",
-      pluralDisplayName: "producedArtifacts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objDiffusionModel,
     metadata: {
-      apiName: "sourceModel",
-      displayName: "sourceModel",
-      pluralDisplayName: "sourceModel",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkGeneratedInSession = defineLink({
-  apiName: "generatedInSession",
-  one: {
-    object: objGazoArtifact,
-    metadata: {
-      apiName: "sessionArtifacts",
-      displayName: "sessionArtifacts",
-      pluralDisplayName: "sessionArtifacts",
+      apiName: "generationSessions",
+      displayName: "generationSessions",
+      pluralDisplayName: "generationSessions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objGenerationSession,
     metadata: {
-      apiName: "originSession",
-      displayName: "originSession",
-      pluralDisplayName: "originSession",
+      apiName: "model",
+      displayName: "model",
+      pluralDisplayName: "model",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkExecutedByPipeline = defineLink({
-  apiName: "executedByPipeline",
+export const linkSessionRunsOnPipeline = defineLink({
+  apiName: "sessionRunsOnPipeline",
   one: {
     object: objGenerationSession,
     metadata: {
-      apiName: "pipelineSessions",
-      displayName: "pipelineSessions",
-      pluralDisplayName: "pipelineSessions",
+      apiName: "workerPipelines",
+      displayName: "workerPipelines",
+      pluralDisplayName: "workerPipelines",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWorkerPipeline,
     metadata: {
-      apiName: "executionPipeline",
-      displayName: "executionPipeline",
-      pluralDisplayName: "executionPipeline",
+      apiName: "session",
+      displayName: "session",
+      pluralDisplayName: "session",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkShippedInRelease = defineLink({
-  apiName: "shippedInRelease",
+export const linkPipelineDeploysArtifact = defineLink({
+  apiName: "pipelineDeploysArtifact",
   one: {
     object: objWorkerPipeline,
     metadata: {
-      apiName: "releasePipelines",
-      displayName: "releasePipelines",
-      pluralDisplayName: "releasePipelines",
+      apiName: "gazoArtifacts",
+      displayName: "gazoArtifacts",
+      pluralDisplayName: "gazoArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGazoArtifact,
+    metadata: {
+      apiName: "pipeline",
+      displayName: "pipeline",
+      pluralDisplayName: "pipeline",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkArtifactIncludedInRelease = defineLink({
+  apiName: "artifactIncludedInRelease",
+  one: {
+    object: objGazoArtifact,
+    metadata: {
+      apiName: "appViewReleases",
+      displayName: "appViewReleases",
+      pluralDisplayName: "appViewReleases",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAppViewRelease,
     metadata: {
-      apiName: "containingRelease",
-      displayName: "containingRelease",
-      pluralDisplayName: "containingRelease",
+      apiName: "artifact",
+      displayName: "artifact",
+      pluralDisplayName: "artifact",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkReferencedByModel = defineLink({
-  apiName: "referencedByModel",
+export const linkReleaseContainsModel = defineLink({
+  apiName: "releaseContainsModel",
   one: {
     object: objAppViewRelease,
     metadata: {
-      apiName: "releaseModels",
-      displayName: "releaseModels",
-      pluralDisplayName: "releaseModels",
+      apiName: "diffusionModels",
+      displayName: "diffusionModels",
+      pluralDisplayName: "diffusionModels",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDiffusionModel,
     metadata: {
-      apiName: "referencingRelease",
-      displayName: "referencingRelease",
-      pluralDisplayName: "referencingRelease",
+      apiName: "release",
+      displayName: "release",
+      pluralDisplayName: "release",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionCreateGazoArtifact = defineCreateObjectAction({
-  objectType: objGazoArtifact,
-  apiName: "create-gazo-artifact",
-  displayName: "Create Gazo Artifact",
-  description: "Creates a new diffusion artifact record from a completed generation run.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    title: reqStr(),
-    promptText: reqStr(),
-    seedValue: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "gazoDiffusionPipelineToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "gazoDiffusionPipelineGovernedRecords",
+      displayName: "gazoDiffusionPipelineGovernedRecords",
+      pluralDisplayName: "gazoDiffusionPipelineGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objGazoArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "gazoDiffusionPipelineToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "gazoDiffusionPipelineDomainItems",
+      displayName: "gazoDiffusionPipelineDomainItems",
+      pluralDisplayName: "gazoDiffusionPipelineDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objGazoArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterDiffusionModel = defineCreateObjectAction({
   objectType: objDiffusionModel,
   apiName: "register-diffusion-model",
   displayName: "Register Diffusion Model",
-  description: "Registers a new diffusion model into the ontology for use in generation sessions.",
+  description: "Registers a new diffusion model in the Gazo registry with architecture and inference metadata.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    modelIdentifier: reqStr(),
-    displayName: reqStr(),
-    isOnnxRuntime: reqBool(),
+    modelName: reqStr(),
+    modelArchitecture: reqStr(),
+    parameterCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -357,13 +445,13 @@ export const actionStartGenerationSession = defineCreateObjectAction({
   objectType: objGenerationSession,
   apiName: "start-generation-session",
   displayName: "Start Generation Session",
-  description: "Initiates a new diffusion generation session with specified parameters.",
+  description: "Initiates a new image generation session using the specified diffusion model and parameters.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sessionLabel: reqStr(),
-    totalSteps: reqInt(),
-    guidanceScale: reqDbl(),
+    sessionStatus: reqStr(),
+    promptText: reqStr(),
+    negativePrompt: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -376,13 +464,13 @@ export const actionDeployWorkerPipeline = defineCreateObjectAction({
   objectType: objWorkerPipeline,
   apiName: "deploy-worker-pipeline",
   displayName: "Deploy Worker Pipeline",
-  description: "Deploys or updates a Web Worker pipeline configuration for inference.",
+  description: "Deploys the worker pipeline to compute nodes and provisions GPU resources.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workerScript: reqStr(),
-    concurrencyLevel: reqInt(),
-    memoryLimitMb: reqInt(),
+    pipelineName: reqStr(),
+    workerCount: reqInt(),
+    gpuType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,13 +483,32 @@ export const actionPublishAppViewRelease = defineCreateObjectAction({
   objectType: objAppViewRelease,
   apiName: "publish-app-view-release",
   displayName: "Publish App View Release",
-  description: "Marks an app view release as published and available to users.",
+  description: "Publishes a new release of the app view containing compiled Svelte assets and WASM modules.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     releaseTag: reqStr(),
-    bundleHash: reqStr(),
-    cssHash: reqStr(),
+    releaseStatus: reqStr(),
+    assetBundleSize: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCreateGazoArtifact = defineCreateObjectAction({
+  objectType: objGazoArtifact,
+  apiName: "create-gazo-artifact",
+  displayName: "Create Gazo Artifact",
+  description: "Creates a new versioned artifact in the Gazo registry with validation digest and execution mode.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactName: reqStr(),
+    artifactVersion: reqStr(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
